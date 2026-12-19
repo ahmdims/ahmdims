@@ -1,0 +1,60 @@
+name: Contributions graph
+
+on:
+  schedule:
+    - cron: "23 3 * * *" # setiap hari, 03:23 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/contrib.mjs"
+      - "tools/lib.mjs"
+      - ".github/workflows/contrib.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: contrib
+  cancel-in-progress: true
+
+jobs:
+  contrib:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install
+        working-directory: tools
+        run: npm ci --no-audit --no-fund
+
+      - name: Generate graph
+        working-directory: tools
+        env:
+          # Secret CONTRIB_TOKEN (opsional): PAT klasik dengan scope read:user, supaya kontribusi privat ikut terhitung.
+          GITHUB_TOKEN: ${{ secrets.CONTRIB_TOKEN || github.token }}
+        run: node contrib.mjs
+
+      # Grafik disimpan di branch 'output' (bukan main), supaya riwayat main tetap bersih dan
+      # github-actions[bot] tidak muncul sebagai contributor di sidebar repo.
+      - name: Publish graph to the output branch
+        run: |
+          cp assets/contrib.svg "$RUNNER_TEMP/contrib.svg"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin output >/dev/null 2>&1; then
+            git fetch origin output
+            git checkout -B output origin/output
+          else
+            git checkout --orphan output
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          cp "$RUNNER_TEMP/contrib.svg" contrib.svg
+          git add contrib.svg
+          git diff --staged --quiet && echo "No changes" && exit 0
+          git commit -m "chore: refresh contributions graph"
+          git push origin output
