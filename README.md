@@ -79,7 +79,6 @@ console.log(`Hello, I'm ${dimas.name}.`);
 ![Adobe XD](https://img.shields.io/badge/Adobe_XD-1A1A1A?style=for-the-badge&logoColor=FFFFFF)
 ![Affinity](https://img.shields.io/badge/Affinity-1A1A1A?style=for-the-badge&logoColor=FFFFFF)
 ![Canva](https://img.shields.io/badge/Canva-1A1A1A?style=for-the-badge&logoColor=FFFFFF)
-![Miro](https://img.shields.io/badge/Miro-1A1A1A?style=for-the-badge&logo=miro&logoColor=FFFFFF)
 
 </details>
 
@@ -127,6 +126,7 @@ console.log(`Hello, I'm ${dimas.name}.`);
 ![GitHub](https://img.shields.io/badge/GitHub-1A1A1A?style=for-the-badge&logo=github&logoColor=FFFFFF)
 ![Jira](https://img.shields.io/badge/Jira-1A1A1A?style=for-the-badge&logo=jira&logoColor=FFFFFF)
 ![Notion](https://img.shields.io/badge/Notion-1A1A1A?style=for-the-badge&logo=notion&logoColor=FFFFFF)
+![Miro](https://img.shields.io/badge/Miro-1A1A1A?style=for-the-badge&logo=miro&logoColor=FFFFFF)
 
 </details>
 

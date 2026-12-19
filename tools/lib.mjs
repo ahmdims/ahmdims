@@ -58,6 +58,25 @@ export const LETTER = { d: await letter("d"), i: await letter("i"), m: await let
 export const letterG = (ch, x, y, size, fill) =>
   `<g transform="translate(${x} ${y}) scale(${(size / 140).toFixed(4)})" fill="${fill}">${LETTER[ch].map((d) => `<path d="${d}"/>`).join("")}</g>`;
 
+// ---------- animasi masuk (mirip kartu "Wrapped": naik, membesar, menyapu) ----------
+export const ANIM_CSS = `.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.fade{animation:fadein 1s ease-out both}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .6s cubic-bezier(.3,1.4,.5,1) both}
+.grow{transform-box:fill-box;transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}
+.sweep{transform-box:fill-box;transform-origin:left;animation:sweep 1s cubic-bezier(.2,.8,.2,1) both}
+.peek{animation:peek .95s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+@keyframes sweep{from{transform:scaleX(0)}to{transform:none}}
+@keyframes peek{from{opacity:0;transform:translateY(80px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rise,.fade,.pop,.grow,.sweep,.peek{animation:none}}${process.env.BANNER_STATIC || process.env.CONTRIB_STATIC ? ".rise,.fade,.pop,.grow,.sweep,.peek{animation:none}" : ""}`;
+let step = 0;
+export const resetAnim = () => { step = 0; };
+// bungkus satu elemen dengan animasi; tanpa delay eksplisit, jeda bertambah 0,08 s per elemen (berurutan)
+export const anim = (content, kind = "rise", delay = null) => `<g class="${kind}" style="animation-delay:${(delay ?? step++ * 0.08).toFixed(2)}s">${content}</g>`;
+
 export function svg(w, h, body, title, { rx = 28, clipD = "", css = "" } = {}) {
   const faces = Object.entries(FAMILY)
     .map(([k, fam]) => `@font-face{font-family:${fam};font-weight:${F[k].weight};src:url(data:font/woff2;base64,${F[k].b64}) format("woff2");}`)
@@ -68,7 +87,7 @@ export function svg(w, h, body, title, { rx = 28, clipD = "", css = "" } = {}) {
 <linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.cyan}"/><stop offset="1" stop-color="${C.blue}"/></linearGradient>
 <clipPath id="card">${clipD ? `<path d="${clipD}"/>` : `<rect width="${w}" height="${h}" rx="${rx}"/>`}</clipPath>
 </defs>
-<style>${faces}${css}</style>
+<style>${faces}${ANIM_CSS}${css}</style>
 <g clip-path="url(#card)">
 ${rect(0, 0, w, h, C.bg)}
 ${body}
